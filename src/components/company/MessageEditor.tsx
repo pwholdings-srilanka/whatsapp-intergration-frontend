@@ -18,6 +18,8 @@ export function MessageEditor({
   onChange,
   rows = 9,
   kind = "invoice",
+  fields,
+  max = MAX_BODY,
 }: {
   id?: string;
   describedBy?: string;
@@ -27,6 +29,10 @@ export function MessageEditor({
   rows?: number;
   /** Which document's fields the "Insert field" chips offer. */
   kind?: TemplateKind;
+  /** Other fields than the document's (the Broadcast page). */
+  fields?: readonly { key: string; label: string }[];
+  /** Longest text allowed (the count turns red past it). */
+  max?: number;
 }) {
   const ref = useRef<HTMLTextAreaElement>(null);
 
@@ -57,7 +63,7 @@ export function MessageEditor({
         <span className="mr-0.5 inline-flex items-center gap-1 text-[12px] font-medium text-muted">
           <Braces className="size-3.5" strokeWidth={1.8} aria-hidden="true" /> Insert field:
         </span>
-        {fieldsFor(kind).map((p) => (
+        {(fields ?? fieldsFor(kind)).map((p) => (
           <button
             key={p.key}
             type="button"
@@ -78,8 +84,8 @@ export function MessageEditor({
         onChange={(e) => onChange(e.target.value)}
         className="rounded-t-none font-[inherit] leading-relaxed"
       />
-      <p className={cn("num mt-1 text-right text-[12px]", value.length > MAX_BODY ? "text-bad" : "text-muted")} aria-live="polite">
-        {value.length.toLocaleString("en")} / {MAX_BODY.toLocaleString("en")}
+      <p className={cn("num mt-1 text-right text-[12px]", value.length > max ? "text-bad" : "text-muted")} aria-live="polite">
+        {value.length.toLocaleString("en")} / {max.toLocaleString("en")}
       </p>
     </div>
   );

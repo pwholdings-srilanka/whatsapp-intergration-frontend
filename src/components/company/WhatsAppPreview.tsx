@@ -36,11 +36,14 @@ export function WhatsAppPreview({
 }: {
   sender: string;
   text: string;
-  filename: string;
+  /** The document PDF the text is the caption of. Without it the first extra file carries the text (or none: text only). */
+  filename?: string | null;
   empty?: string;
   /** Extra files sent after the message, each as its own bubble. */
   extras?: { name: string; kind: "pdf" | "image" }[];
 }) {
+  const head = filename ? { name: filename, kind: "pdf" as const } : (extras[0] ?? null);
+  const rest = filename ? extras : extras.slice(1);
   return (
     <figure className="mx-auto w-full max-w-[340px] overflow-hidden rounded-[22px] border border-border-strong bg-surface shadow-card" aria-label={`Message preview: ${text || empty}`}>
       <div className="flex items-center gap-2.5 bg-pane-dark px-4 py-3 text-white">
@@ -54,14 +57,20 @@ export function WhatsAppPreview({
       </div>
       <div className="bg-[#eef1f6] px-3 py-4" aria-hidden="true">
         <div className="max-w-[92%] rounded-lg rounded-tl-none bg-surface p-1.5 shadow-sm">
-          <div className="flex items-center gap-2.5 rounded-md bg-bg px-3 py-2.5">
-            <FileText className="size-8 shrink-0 text-bad" strokeWidth={1.5} />
-            <span className="min-w-0">
-              <span className="block truncate text-[13px] font-medium text-ink">{filename}</span>
-              <span className="block text-[11px] text-muted">PDF</span>
-            </span>
-          </div>
-          <p className="px-1.5 pt-2 pb-1 text-[13.5px] leading-relaxed break-words whitespace-pre-wrap text-ink">
+          {head && (
+            <div className="mb-2 flex items-center gap-2.5 rounded-md bg-bg px-3 py-2.5">
+              {head.kind === "pdf" ? (
+                <FileText className="size-8 shrink-0 text-bad" strokeWidth={1.5} />
+              ) : (
+                <ImageIcon className="size-8 shrink-0 text-info" strokeWidth={1.5} />
+              )}
+              <span className="min-w-0">
+                <span className="block truncate text-[13px] font-medium text-ink">{head.name}</span>
+                <span className="block text-[11px] text-muted">{head.kind === "pdf" ? "PDF" : "Photo"}</span>
+              </span>
+            </div>
+          )}
+          <p className="px-1.5 pt-0 pb-1 text-[13.5px] leading-relaxed break-words whitespace-pre-wrap text-ink">
             {text ? (
               text.split("\n").map((line, n) => (
                 <Fragment key={n}>
@@ -77,7 +86,7 @@ export function WhatsAppPreview({
             10:24 <CheckCheck className="size-3.5 text-info" strokeWidth={2} />
           </p>
         </div>
-        {extras.map((x, i) => (
+        {rest.map((x, i) => (
           <div key={i} className="mt-1.5 max-w-[92%] rounded-lg bg-surface p-1.5 shadow-sm">
             <div className="flex items-center gap-2.5 rounded-md bg-bg px-3 py-2.5">
               {x.kind === "pdf" ? (

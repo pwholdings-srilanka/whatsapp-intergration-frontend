@@ -158,13 +158,19 @@ export function useAttachments(open: boolean) {
     failed: items.some((x) => x.state === "error"),
     /** Call when the send was queued: its files now belong to that send. */
     markSent: () => pending.current.clear(),
+    /** Empties the list after a send, for the next one (a page that stays open). */
+    clear: () => {
+      pending.current.clear();
+      setItems([]);
+      setError(null);
+    },
   };
 }
 
 export type Attachments = ReturnType<typeof useAttachments>;
 
 /** "Files" in the send window: attach, see progress, remove. */
-export function AttachFiles({ att, recipients, noun }: { att: Attachments; recipients: number; noun: string }) {
+export function AttachFiles({ att, recipients, noun, hint }: { att: Attachments; recipients: number; noun: string; hint?: string }) {
   const input = useRef<HTMLInputElement>(null);
   const hintId = useId();
   const full = att.items.length >= MAX_FILES;
@@ -199,7 +205,7 @@ export function AttachFiles({ att, recipients, noun }: { att: Attachments; recip
         />
       </div>
       <p id={hintId} className="mt-0.5 text-[12px] text-muted">
-        Sent after the {noun} PDF. PDF, JPEG or PNG, up to {MAX_FILES} files, 10 MB each.
+        {hint ?? `Sent after the ${noun} PDF.`} PDF, JPEG or PNG, up to {MAX_FILES} files, 10 MB each.
       </p>
 
       {att.items.length > 0 && (

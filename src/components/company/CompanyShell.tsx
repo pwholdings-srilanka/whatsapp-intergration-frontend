@@ -11,6 +11,7 @@ import {
   Home,
   LayoutGrid,
   LogOut,
+  Megaphone,
   Menu as MenuIcon,
   MessageSquareText,
   PackageOpen,
@@ -54,6 +55,7 @@ const under = (base: string) => (p: string) => p === base || p.startsWith(`${bas
 const NAV: NavEntry[] = [
   { href: "/app", label: "Home", icon: Home, match: (p) => p === "/app" },
   { href: "/app/invoices", label: "Invoices", icon: FileText, match: under("/app/invoices") },
+  { href: "/app/broadcast", label: "Broadcast", icon: Megaphone, match: under("/app/broadcast") },
 ];
 /**
  * Pinned at the bottom. Templates opens its Settings page (one settings area, no copies).
@@ -228,6 +230,7 @@ function sectionRoot(pathname: string): string {
   if (pathname.startsWith("/app/settings")) return pathname;
   for (const type of DOC_ORDER) if (pathname.startsWith(docHref(type))) return docHref(type);
   if (pathname.startsWith("/app/invoices")) return "/app/invoices";
+  if (pathname.startsWith("/app/broadcast")) return "/app/broadcast";
   return "/app";
 }
 
